@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>.</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f8f6f1; font-family: Georgia, 'Times New Roman', serif; color: #1a1a1a; }
+ 
+  /* HEADER */
+  #header { background: #1a1a1a; padding: 32px 24px 28px; position: relative; overflow: hidden; }
+  #header-glow { position: absolute; top: 0; right: 0; width: 200px; height: 200px; pointer-events: none; transition: background 0.3s; border-radius: 50%; }
+  #header-inner { max-width: 700px; margin: 0 auto; position: relative; }
+  #header h1 { font-size: clamp(24px, 5vw, 36px); font-weight: 400; color: #f5f5f0; line-height: 1.15; }
+  #header h1 em { font-style: italic; }
+ 
+  /* TABS */
+  #tabs-wrap { background: #111; border-bottom: 1px solid #222; }
+  #tabs { max-width: 700px; margin: 0 auto; display: flex; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+  #tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 16px 14px; background: transparent; border: none; border-bottom: 2px solid transparent;
+    color: #555; cursor: pointer; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    font-family: inherit; white-space: nowrap; transition: all 0.15s;
+  }
+  .tab-btn.active { border-bottom-color: var(--day-color); color: var(--day-color); }
+ 
+  /* CONTENT */
+  #content { max-width: 700px; margin: 0 auto; padding: 28px 20px 20px; }
+  #day-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
+  #day-title { font-size: 24px; font-weight: 400; }
+  #day-title em { color: #aaa; font-style: italic; }
+  #day-focus { margin-top: 4px; font-size: 13px; color: #888; }
+  #ex-count { border-radius: 20px; padding: 6px 14px; font-size: 12px; }
+ 
+  /* EXERCISE CARDS */
+  .ex-card { background: #fff; border: 1px solid #e8e4dc; border-radius: 12px; overflow: hidden; transition: border-color 0.2s, box-shadow 0.2s; margin-bottom: 12px; }
+  .ex-card.open { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .ex-row { display: flex; align-items: center; gap: 14px; padding: 16px 18px; cursor: pointer; user-select: none; }
+  .ex-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-name { font-size: 15px; font-weight: 500; color: #1a1a1a; }
+  .ex-muscle { font-size: 10px; padding: 2px 8px; border-radius: 10px; letter-spacing: 0.5px; text-transform: uppercase; display: inline-block; margin-top: 4px; }
+  .ex-meta { text-align: right; flex-shrink: 0; }
+  .ex-sets { font-size: 14px; font-weight: 500; }
+  .ex-rest { font-size: 11px; color: #bbb; margin-top: 2px; }
+  .ex-arrow { color: #ccc; font-size: 18px; margin-left: 8px; flex-shrink: 0; transition: transform 0.2s; display: inline-block; }
+  .ex-card.open .ex-arrow { transform: rotate(90deg); }
+  .ex-detail { display: none; padding: 0 18px 18px; border-top-width: 1px; border-top-style: solid; }
+  .ex-card.open .ex-detail { display: block; }
+  .ex-note { font-size: 14px; color: #555; line-height: 1.7; margin: 14px 0 16px; }
+  .yt-btn { display: inline-flex; align-items: center; gap: 8px; background: #ff0000; color: #fff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-size: 13px; font-family: inherit; font-weight: 500; letter-spacing: 0.5px; }
+ 
+  /* STATS BAR */
+  #stats-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .stat-box { background: #fff; border: 1px solid #e8e4dc; border-radius: 10px; padding: 12px 20px; flex: 1; min-width: 90px; text-align: center; }
+  .stat-val { font-size: 20px; font-weight: 400; }
+  .stat-lbl { font-size: 11px; color: #aaa; margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+ 
+  /* REST DAY */
+  #rest-card { background: #fff; border: 1px solid #e8e4dc; border-radius: 12px; padding: 28px; margin-bottom: 20px; }
+  #rest-emoji { font-size: 40px; margin-bottom: 12px; }
+  #rest-card h3 { font-weight: 400; font-size: 20px; color: #333; margin-bottom: 16px; }
+  .rest-tip { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f0ece4; font-size: 15px; color: #555; }
+  .rest-tip:last-child { border-bottom: none; }
+  .rest-dot { color: #ccc; font-size: 18px; }
+  #rest-reminder { background: #fff8f0; border: 1px solid #fde8cc; border-radius: 10px; padding: 18px; font-size: 13px; color: #a06030; line-height: 1.7; }
+ 
+  /* NUTRITION */
+  #nutrition { max-width: 700px; margin: 0 auto; padding: 0 20px 60px; }
+  #nutrition-inner { border-top: 1px solid #e8e4dc; padding-top: 32px; }
+  #nutrition h2 { font-size: 22px; font-weight: 400; margin-bottom: 6px; }
+  #nutrition h2 em { color: #aaa; font-style: italic; font-size: 18px; }
+  #nutrition-sub { font-size: 13px; color: #888; margin-bottom: 20px; }
+  .meal-row { background: #fff; border: 1px solid #e8e4dc; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  .meal-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #aaa; margin-bottom: 8px; }
+  .meal-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meal-opt { background: #f8f6f1; border: 1px solid #e8e4dc; border-radius: 20px; padding: 5px 12px; font-size: 13px; color: #444; font-family: inherit; }
+  .note-green { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 16px; margin-bottom: 10px; font-size: 13px; color: #166534; line-height: 1.7; }
+  .note-yellow { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 16px; margin-bottom: 16px; font-size: 13px; color: #92400e; line-height: 1.7; }
+  #targets { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .target-box { background: #fff; border: 1px solid #e8e4dc; border-radius: 10px; padding: 14px 16px; flex: 1; min-width: 100px; text-align: center; }
+  .target-val { font-size: 18px; font-weight: 500; color: #1a1a1a; }
+  .target-lbl { font-size: 11px; color: #888; margin-top: 3px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .target-sub { font-size: 11px; color: #bbb; margin-top: 2px; }
+  #how-long { background: #1a1a1a; border-radius: 10px; padding: 20px; color: #f5f5f0; }
+  #how-long-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #666; margin-bottom: 8px; }
+  #how-long-val { font-size: 18px; font-weight: 400; margin-bottom: 6px; }
+  #how-long-desc { font-size: 13px; color: #888; line-height: 1.7; }
+</style>
+</head>
+<body>
+ 
+<!-- HEADER -->
+<div id="header">
+  <div id="header-glow"></div>
+  <div id="header-inner">
+    <h1>.<br><em id="header-em"></em></h1>
+  </div>
+</div>
+ 
+<!-- TABS -->
+<div id="tabs-wrap">
+  <div id="tabs"></div>
+</div>
+ 
+<!-- CONTENT -->
+<div id="content">
+  <div id="day-header">
+    <div>
+      <div id="day-title"></div>
+      <div id="day-focus"></div>
+    </div>
+    <div id="ex-count"></div>
+  </div>
+  <div id="day-body"></div>
+</div>
+ 
+<!-- NUTRITION -->
+<div id="nutrition">
+  <div id="nutrition-inner">
+    <h2> <em></em></h2>
+    <p id="nutrition-sub">protein + carbs</p>
+ 
+    <div class="meal-row"><div class="meal-label">Breakfast</div><div class="meal-options"><span class="meal-opt">5 eggs + bread + banana</span><span class="meal-opt">5 eggs + bread + dates</span><span class="meal-opt">5 eggs + bread + orange</span></div></div>
+    <div class="meal-row"><div class="meal-label">Snack</div><div class="meal-options"><span class="meal-opt">Labneh + bread + cucumber</span><span class="meal-opt">Cheese + bread + cucumber</span><span class="meal-opt">Tuna + bread</span></div></div>
+    <div class="meal-row"><div class="meal-label">Lunch</div><div class="meal-options"><span class="meal-opt">Rice + chicken thighs</span><span class="meal-opt">Pasta + chicken thighs</span><span class="meal-opt">Rice + tuna</span><span class="meal-opt">Bread + chicken thighs</span></div></div>
+    <div class="meal-row"><div class="meal-label">Pre-workout</div><div class="meal-options"><span class="meal-opt">Bread + labneh</span><span class="meal-opt">Bread + cheese</span><span class="meal-opt">5–7 dates</span><span class="meal-opt">Banana + bread</span></div></div>
+    <div class="meal-row"><div class="meal-label">Post-workout</div><div class="meal-options"><span class="meal-opt">Tuna + rice</span><span class="meal-opt">Tuna + bread</span><span class="meal-opt">Chicken + rice</span><span class="meal-opt">Eggs + bread</span></div></div>
+    <div class="meal-row"><div class="meal-label">Dinner</div><div class="meal-options"><span class="meal-opt">Chicken thighs + rice</span><span class="meal-opt">Chicken thighs + pasta</span><span class="meal-opt">Tuna + rice</span><span class="meal-opt">Eggs + bread + cucumber</span></div></div>
+ 
+    <div class="note-green">  banana, apple, watermelon, orange, grapes,dates</div>
+    
+ 
+    <div id="targets">
+      <div class="target-box"><div class="target-val">~2,500</div><div class="target-lbl">Daily Calories</div></div>
+      <div class="target-box"><div class="target-val">110–130g</div><div class="target-lbl">Daily Protein</div></div>
+      <div class="target-box"><div class="target-val">3L+</div><div class="target-lbl">Water</div></div>
+    </div>
+ 
+    
+  </div>
+</div>
+ 
+<script>
+const muscleColors = {
+  "Chest": "#FF6B35", "Upper Chest": "#FF8C5A", "Side Delts": "#38BDF8",
+  "Shoulders": "#0EA5E9", "Full Shoulder": "#38BDF8", "Rear Delts": "#A78BFA",
+  "Triceps": "#F59E0B", "Triceps + Chest": "#F59E0B", "Chest + Triceps": "#F59E0B",
+  "Back": "#34D399", "Lats": "#10B981", "Mid Back": "#6EE7B7",
+  "Biceps": "#EC4899", "Biceps + Forearm": "#F472B6", "Lats + Biceps": "#34D399",
+  "Quads + Glutes": "#A78BFA", "Quads": "#9333EA", "Hamstrings": "#7C3AED",
+  "Calves": "#C4B5FD",
+};
+ 
+const days = [
+  { day: "Monday", label: "Push", emoji: "💪", focus: "Chest · Shoulders · Triceps", color: "#FF6B35", exercises: [
+    { name: "Dumbbell Chest Press", sets: "4", reps: "8–10", rest: "90s", muscle: "Chest", note: "Lie on a flat bench, press dumbbells up from chest level. Keep feet flat on floor.", video: "https://www.youtube.com/watch?v=VmB1G1K7v94" },
+    { name: "Incline Dumbbell Press", sets: "3", reps: "10–12", rest: "75s", muscle: "Upper Chest", note: "Same as above but bench tilted ~30–45°. Hits the upper chest more.", video: "https://www.youtube.com/watch?v=8iPEnn-ltC8" },
+    { name: "Cable Fly (or Dumbbell Fly)", sets: "3", reps: "12–15", rest: "60s", muscle: "Chest", note: "Arms wide, bring them together in a hugging motion. Squeeze chest at the centre.", video: "https://www.youtube.com/watch?v=Iwe6AmxVf7o" },
+    { name: "Seated Dumbbell Shoulder Press", sets: "4", reps: "10–12", rest: "75s", muscle: "Shoulders", note: "Sit upright, press dumbbells overhead. Don't arch your lower back.", video: "https://www.youtube.com/watch?v=qEwKCR5JCog" },
+    { name: "Dumbbell Lateral Raise", sets: "4", reps: "15–20", rest: "45s", muscle: "Side Delts", note: "Raise arms to the side up to shoulder height. Go light — form matters here.", video: "https://www.youtube.com/watch?v=3VcKaXpzqRo" },
+    { name: "Tricep Pushdown (cable/band)", sets: "3", reps: "12–15", rest: "60s", muscle: "Triceps", note: "Keep elbows locked at your sides. Push down and flare wrists slightly at bottom.", video: "https://www.youtube.com/watch?v=2-LAMcpzODU" },
+    { name: "Overhead Dumbbell Tricep Ext.", sets: "3", reps: "12–15", rest: "60s", muscle: "Triceps", note: "Hold one dumbbell overhead with both hands, lower behind your head slowly.", video: "https://www.youtube.com/watch?v=YbX7Wd8jQ-Q" },
+  ]},
+  { day: "Tuesday", label: "Pull", emoji: "🏋️", focus: "Back · Biceps · Rear Delts", color: "#38BDF8", exercises: [
+    { name: "Lat Pulldown (cable machine)", sets: "4", reps: "8–12", rest: "90s", muscle: "Lats", note: "Sit down, grip wide, pull bar to your upper chest. Don't lean too far back.", video: "https://www.youtube.com/watch?v=CAwf7n6Luuc" },
+    { name: "Single-Arm Dumbbell Row", sets: "4", reps: "10–12", rest: "75s", muscle: "Back", note: "Place one knee and hand on a bench for support. Pull dumbbell toward your hip.", video: "https://www.youtube.com/watch?v=roCP6wCXPqo" },
+    { name: "Seated Cable Row", sets: "3", reps: "10–12", rest: "75s", muscle: "Mid Back", note: "Sit upright, pull handle to your belly button. Squeeze shoulder blades together at end.", video: "https://www.youtube.com/watch?v=GZbfZ033f74" },
+    { name: "Face Pull (cable)", sets: "3", reps: "15–20", rest: "45s", muscle: "Rear Delts", note: "Set cable at face height. Pull rope to your face with elbows flared high.", video: "https://www.youtube.com/watch?v=rep-qVOkqgk" },
+    { name: "Dumbbell Bicep Curl", sets: "3", reps: "10–12", rest: "60s", muscle: "Biceps", note: "Stand tall, curl both dumbbells up. Don't swing your body — keep it strict.", video: "https://www.youtube.com/watch?v=ykJmrZ5v0Oo" },
+    { name: "Hammer Curl", sets: "3", reps: "12–15", rest: "45s", muscle: "Biceps + Forearm", note: "Same as a curl but palms face each other (like holding a hammer). Hits more forearm.", video: "https://www.youtube.com/watch?v=zC3nLlEvin4" },
+  ]},
+  { day: "Wednesday", label: "Legs", emoji: "🦵", focus: "Quads · Hamstrings · Glutes · Calves", color: "#A78BFA", exercises: [
+    { name: "Goblet Squat (dumbbell)", sets: "4", reps: "10–12", rest: "90s", muscle: "Quads + Glutes", note: "Hold one dumbbell at your chest, squat down until thighs are parallel to floor. Chest up.", video: "https://www.youtube.com/watch?v=MxsFDhcyFyE" },
+    { name: "Dumbbell Romanian Deadlift", sets: "3", reps: "10–12", rest: "90s", muscle: "Hamstrings", note: "Hinge at the hips, lower dumbbells along your legs. Feel the hamstring stretch. Don't round your back.", video: "https://www.youtube.com/watch?v=hCDzSR6bW10" },
+    { name: "Leg Press (machine)", sets: "3", reps: "12–15", rest: "90s", muscle: "Quads", note: "Feet shoulder-width on the plate. Push until legs are nearly straight. Don't lock knees.", video: "https://www.youtube.com/watch?v=IZxyjW7MPJQ" },
+    { name: "Dumbbell Walking Lunges", sets: "3", reps: "12/leg", rest: "75s", muscle: "Quads + Glutes", note: "Hold a dumbbell in each hand, step forward and lower your back knee toward the floor.", video: "https://www.youtube.com/watch?v=L8fvypPrzzs" },
+    { name: "Leg Curl (machine)", sets: "3", reps: "12–15", rest: "60s", muscle: "Hamstrings", note: "Lie face down, curl legs up toward your butt. Go slow on the way back down.", video: "https://www.youtube.com/watch?v=1Tq3QdYUuHs" },
+    { name: "Seated Calf Raise", sets: "4", reps: "15–20", rest: "45s", muscle: "Calves", note: "Full range — heels all the way down, then up on tiptoes. Pause at the top.", video: "https://www.youtube.com/watch?v=-M4-G8p1fCI" },
+  ]},
+  { day: "Thursday", label: "Rest", emoji: "😴", focus: "Recovery Day", color: "#4B5563", rest: true, tips: ["Light walk for 20–30 min", "Stretch chest, shoulders & lats", "Eat your protein (130g+)", "Sleep 8 hours — this is when you grow"] },
+  { day: "Friday", label: "Shoulders + Arms", emoji: "🔥", focus: "Delts · Biceps · Triceps", color: "#F59E0B", exercises: [
+    { name: "Arnold Press (dumbbell)", sets: "4", reps: "10–12", rest: "75s", muscle: "Full Shoulder", note: "Start with palms facing you, rotate out as you press up. Invented by Schwarzenegger.", video: "https://www.youtube.com/watch?v=6Z15_WdXmVw" },
+    { name: "Dumbbell Lateral Raise", sets: "4", reps: "15–20", rest: "45s", muscle: "Side Delts", note: "Raise to shoulder height. Slight bend in elbow. Go light and feel the burn.", video: "https://www.youtube.com/watch?v=3VcKaXpzqRo" },
+    { name: "Reverse Fly (dumbbell)", sets: "3", reps: "12–15", rest: "60s", muscle: "Rear Delts", note: "Hinge forward at hips, raise arms to the sides. Like a bird flapping wings.", video: "https://www.youtube.com/watch?v=ttvfGg9d76c" },
+    { name: "Incline Dumbbell Curl", sets: "3", reps: "10–12", rest: "60s", muscle: "Biceps", note: "Lie back on incline bench, let arms hang, curl up. Great stretch on the bicep.", video: "https://www.youtube.com/watch?v=b4Z8QfHoz9o" },
+    { name: "Concentration Curl", sets: "3", reps: "12–15", rest: "45s", muscle: "Biceps", note: "Sit down, rest elbow on inner thigh, curl slowly. Great isolation for bicep peak.", video: "https://www.youtube.com/watch?v=0AUGkch3tzc" },
+    { name: "Skull Crushers (dumbbell)", sets: "3", reps: "12–15", rest: "60s", muscle: "Triceps", note: "Lie down, hold dumbbells above you, bend elbows lowering them toward temples slowly.", video: "https://www.youtube.com/watch?v=d_KZxkY_0cM" },
+    { name: "Diamond Push-Ups", sets: "3", reps: "10–15", rest: "60s", muscle: "Triceps + Chest", note: "Push-up with hands close together forming a diamond shape. Targets triceps hard.", video: "https://www.youtube.com/watch?v=J0DnG1_S92I" },
+  ]},
+  { day: "Saturday", label: "Upper", emoji: "🦾", focus: "Chest · Back · Shoulders (Full Upper)", color: "#34D399", exercises: [
+    { name: "Pull-Ups (or Assisted)", sets: "4", reps: "5–10", rest: "2 min", muscle: "Lats + Biceps", note: "The king of upper body pulling. Use an assisted machine if needed. Grip shoulder-width.", video: "https://www.youtube.com/watch?v=eGo4IYlbE5g" },
+    { name: "Chest-Supported Dumbbell Row", sets: "4", reps: "10–12", rest: "75s", muscle: "Mid Back", note: "Lie face-down on an incline bench, row both dumbbells up. Chest support stops cheating.", video: "https://www.youtube.com/watch?v=Qkqhf3wBYrA" },
+    { name: "Push-Ups (weighted or standard)", sets: "4", reps: "12–20", rest: "60s", muscle: "Chest + Triceps", note: "Hands shoulder-width. Full range — chest nearly touches floor. Add a plate on back to progress.", video: "https://www.youtube.com/watch?v=IODxDxX7oi4" },
+    { name: "Dumbbell Lateral Raise", sets: "3", reps: "15–20", rest: "45s", muscle: "Side Delts", note: "Light weight, slow and controlled. Third shoulder session this week — keep it easy.", video: "https://www.youtube.com/watch?v=3VcKaXpzqRo" },
+    { name: "Cable Curl", sets: "3", reps: "12–15", rest: "45s", muscle: "Biceps", note: "Use the low cable pulley. Constant tension throughout the whole movement.", video: "https://www.youtube.com/watch?v=NFzTWp2qpiE" },
+    { name: "Dips (assisted or bodyweight)", sets: "3", reps: "8–12", rest: "90s", muscle: "Triceps + Chest", note: "Use parallel bars, lower yourself down. Lean forward slightly to hit chest more.", video: "https://www.youtube.com/watch?v=2z8JmcrW-As" },
+  ]},
+  { day: "Sunday", label: "Rest", emoji: "🛌", focus: "Full Rest", color: "#4B5563", rest: true, tips: ["No gym — full rest today", "Foam roll quads, hamstrings & lats", "Meal prep for the week ahead", "Reflect on your progress this week"] },
+];
+ 
+let activeDay = 0;
+let openEx = null;
+ 
+function hex2rgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+ 
+function buildTabs() {
+  const wrap = document.getElementById('tabs');
+  days.forEach((d, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+    btn.style.setProperty('--day-color', d.color);
+    btn.textContent = d.emoji + ' ' + d.day.slice(0,3);
+    btn.addEventListener('click', () => selectDay(i));
+    wrap.appendChild(btn);
+  });
+}
+ 
+function selectDay(i) {
+  activeDay = i;
+  openEx = null;
+  document.querySelectorAll('.tab-btn').forEach((b, j) => {
+    b.classList.toggle('active', j === i);
+    b.style.setProperty('--day-color', days[j].color);
+  });
+  renderDay();
+}
+ 
+function renderDay() {
+  const d = days[activeDay];
+  // glow
+  document.getElementById('header-glow').style.background = `radial-gradient(circle, ${hex2rgba(d.color, 0.18)}, transparent 70%)`;
+  document.getElementById('header-em').style.color = d.color;
+  // day header
+  document.getElementById('day-title').innerHTML = `${d.day} <em>— ${d.label}</em>`;
+  document.getElementById('day-focus').textContent = d.focus;
+  const cnt = document.getElementById('ex-count');
+  if (!d.rest) {
+    cnt.textContent = d.exercises.length + ' exercises';
+    cnt.style.cssText = `background:${hex2rgba(d.color,0.09)};border:1px solid ${hex2rgba(d.color,0.25)};border-radius:20px;padding:6px 14px;font-size:12px;color:${d.color}`;
+  } else {
+    cnt.textContent = '';
+    cnt.style.cssText = '';
+  }
+  // body
+  const body = document.getElementById('day-body');
+  body.innerHTML = '';
+  if (d.rest) {
+    body.innerHTML = `
+      <div id="rest-card">
+        <div id="rest-emoji">${d.emoji}</div>
+        <h3>Recovery Day</h3>
+        ${d.tips.map(t => `<div class="rest-tip"><span class="rest-dot">○</span><span>${t}</span></div>`).join('')}
+      </div>
+      <div id="rest-reminder">💡 <strong>Reminder:</strong> Muscles grow while you rest, not during training. Never skip rest days.</div>`;
+  } else {
+    const exHtml = d.exercises.map((ex, i) => {
+      const mc = muscleColors[ex.muscle] || d.color;
+      return `
+        <div class="ex-card" id="ex-${i}" data-idx="${i}">
+          <div class="ex-row" onclick="toggleEx(${i})">
+            <span class="ex-num" style="background:${hex2rgba(mc,0.12)};color:${mc}">${i+1}</span>
+            <div class="ex-info">
+              <div class="ex-name">${ex.name}</div>
+              <span class="ex-muscle" style="background:${hex2rgba(mc,0.12)};color:${mc}">${ex.muscle}</span>
+            </div>
+            <div class="ex-meta">
+              <div class="ex-sets" style="color:${d.color}">${ex.sets} × ${ex.reps}</div>
+              <div class="ex-rest">rest ${ex.rest}</div>
+            </div>
+            <span class="ex-arrow">›</span>
+          </div>
+          <div class="ex-detail" style="border-top-color:${hex2rgba(d.color,0.15)}">
+            <p class="ex-note">📋 ${ex.note}</p>
+            <a class="yt-btn" href="${ex.video}" target="_blank" rel="noopener noreferrer">▶ Watch Tutorial on YouTube</a>
+          </div>
+        </div>`;
+    }).join('');
+ 
+    const totalSets = d.exercises.reduce((s,e) => s + parseInt(e.sets), 0);
+    body.innerHTML = exHtml + `
+      <div id="stats-bar">
+        <div class="stat-box"><div class="stat-val" style="color:${d.color}">${totalSets}</div><div class="stat-lbl">Total Sets</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:${d.color}">${d.exercises.length}</div><div class="stat-lbl">Exercises</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:${d.color}">45–60</div><div class="stat-lbl">Est. Minutes</div></div>
+      </div>`;
+  }
+}
+ 
+function toggleEx(i) {
+  const card = document.getElementById('ex-${i}') || document.querySelector(`[data-idx="${i}"]`);
+  if (!card) return;
+  const wasOpen = card.classList.contains('open');
+  document.querySelectorAll('.ex-card.open').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) card.classList.add('open');
+  openEx = wasOpen ? null : i;
+  // update border color
+  const d = days[activeDay];
+  document.querySelectorAll('.ex-card').forEach(c => {
+    c.style.borderColor = c.classList.contains('open') ? hex2rgba(d.color, 0.38) : '#e8e4dc';
+  });
+}
+ 
+buildTabs();
+renderDay();
+</script>
+</body>
+</html>
+ 
